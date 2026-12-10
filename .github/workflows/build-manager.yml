@@ -50,17 +50,25 @@ jobs:
           echo "keystore=$(base64 -w 0 pr-key.jks)" >> $GITHUB_OUTPUT
 
       - name: Extract certificate hash and size
-        if: github.event_name == 'pull_request'
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
         id: extract
         env:
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
         run: |
-          # Export DER certificate
-          keytool -exportcert \
-            -alias pr-key \
-            -keystore pr-key.jks \
-            -storepass "$STORE_PASS" \
-            -file pr-cert.der
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            keytool -exportcert \
+              -alias pr-key \
+              -keystore pr-key.jks \
+              -storepass "$STORE_PASS" \
+              -file pr-cert.der
+          else
+            echo "${{ secrets.KEYSTORE }}" | base64 -d > key.jks
+            keytool -exportcert \
+              -alias "${{ secrets.KEY_ALIAS }}" \
+              -keystore key.jks \
+              -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
+              -file pr-cert.der
+          fi
 
           # Calculate size in hex
           SIZE_DEC=$(stat -c%s pr-cert.der)
@@ -117,9 +125,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - manager_type: "spoofed"
-            build_type: "release"
-
           - manager_type: "normal"
             build_type: "release"
           - manager_type: "normal"
