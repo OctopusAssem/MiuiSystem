@@ -17,6 +17,9 @@ on:
   pull_request:
   workflow_call:
 
+permissions:
+  contents: write
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
