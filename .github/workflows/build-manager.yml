@@ -366,11 +366,12 @@ jobs:
 
 
       - name: Attach arm64 release apk to release
-        run: |
-          APK=$(find manager/app/build/outputs/apk/release -name "*arm64-v8a-release.apk" | head -1)
-          gh release upload "${{ github.ref_name }}" "$APK" --clobber -R "$GITHUB_REPOSITORY"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: manager/app/build/outputs/apk/release/*arm64-v8a-release.apk
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
   telegram-bot-api:
     name: Telegram Bot API
     if: github.event_name != 'pull_request' && github.event_name != 'workflow_call'
