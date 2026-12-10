@@ -364,6 +364,13 @@ jobs:
           name: ${{ steps.determine.outputs.title }}-${{ matrix.build_type }}
           path: dist/*.apk
 
+
+      - name: Attach arm64 release apk to release
+        run: |
+          APK=$(find manager/app/build/outputs/apk/release -name "*arm64-v8a-release.apk" | head -1)
+          gh release upload "${{ github.ref_name }}" "$APK" --clobber -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
   telegram-bot-api:
     name: Telegram Bot API
     if: github.event_name != 'pull_request' && github.event_name != 'workflow_call'
