@@ -25,6 +25,7 @@ import com.resukisu.resukisu.domain.usecase.EnsureManagerInstalledUseCase
 import com.resukisu.resukisu.domain.usecase.ObserveStartupStateUseCase
 import com.resukisu.resukisu.ui.activity.util.ThemeChangeContentObserver
 import com.resukisu.resukisu.ui.activity.util.ThemeUtils
+import com.resukisu.resukisu.ui.NavContainer
 import com.resukisu.resukisu.ui.component.ZipFileInfo
 import com.resukisu.resukisu.ui.theme.KernelSUTheme
 import com.resukisu.resukisu.ui.viewmodel.HomeUiAction
