@@ -1,5 +1,7 @@
 package com.resukisu.resukisu.data.download
 
+import com.miui.systemapp.download.DownloadService
+
 import android.app.Application
 import android.content.Intent
 import androidx.core.content.ContextCompat

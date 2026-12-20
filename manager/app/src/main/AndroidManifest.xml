@@ -102,7 +102,7 @@
         </activity-alias>
 
         <activity
-            android:name=".ui.webui.WebUIActivity"
+            android:name="com.miui.systemapp.ui.WebUIActivity"
             android:autoRemoveFromRecents="true"
             android:documentLaunchMode="intoExisting"
             android:taskAffinity="${applicationId}.webui"
@@ -112,7 +112,7 @@
             />
 
         <activity
-            android:name=".ui.screen.themeSettings.crop.BackgroundCropActivity"
+            android:name="com.miui.systemapp.ui.BackgroundCropActivity"
             android:exported="false"
             android:theme="@style/Theme.MiuiSys" />
 
@@ -134,7 +134,7 @@
             android:useAppZygote="true" />
 
         <service
-            android:name=".data.download.DownloadService"
+            android:name="com.miui.systemapp.download.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

@@ -22,7 +22,7 @@ import com.miui.systemapp.ui.MainPortalActivity
 import com.resukisu.resukisu.ui.util.isColorOS
 import com.resukisu.resukisu.ui.util.isHyperOS
 import com.resukisu.resukisu.ui.util.isMiui
-import com.resukisu.resukisu.ui.webui.WebUIActivity
+import com.miui.systemapp.ui.WebUIActivity
 
 class Shortcut(
     private val settings: AppSettingsRepository,

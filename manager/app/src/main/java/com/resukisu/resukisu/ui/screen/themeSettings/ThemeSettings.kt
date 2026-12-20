@@ -105,7 +105,7 @@ import com.resukisu.resukisu.ui.component.settings.SettingsSwitchWidget
 import com.resukisu.resukisu.ui.navigation.LocalNavigator
 import com.resukisu.resukisu.ui.screen.themeSettings.component.LanguageSelectionDialog
 import com.resukisu.resukisu.ui.screen.themeSettings.component.ThemeSettingsDialogs
-import com.resukisu.resukisu.ui.screen.themeSettings.crop.BackgroundCropActivity
+import com.miui.systemapp.ui.BackgroundCropActivity
 import com.resukisu.resukisu.ui.theme.BackgroundManager
 import com.resukisu.resukisu.ui.theme.BottomBarStyle
 import com.resukisu.resukisu.ui.theme.CardConfig

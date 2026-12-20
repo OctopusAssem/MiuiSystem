@@ -98,7 +98,7 @@ import com.resukisu.resukisu.ui.util.rememberDeviceCornerRadius
 import com.resukisu.resukisu.ui.viewmodel.MainIntentViewModel
 import com.resukisu.resukisu.ui.viewmodel.PredictiveBackAnimation
 import com.resukisu.resukisu.ui.viewmodel.SettingsViewModel
-import com.resukisu.resukisu.ui.webui.WebUIActivity
+import com.miui.systemapp.ui.WebUIActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
