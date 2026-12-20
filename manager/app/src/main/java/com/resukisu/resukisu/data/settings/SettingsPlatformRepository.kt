@@ -16,7 +16,7 @@ import com.resukisu.resukisu.domain.model.AppearanceSetting
 import com.resukisu.resukisu.domain.model.PlatformFeatureStatus
 import com.resukisu.resukisu.domain.model.PlatformSetting
 import com.resukisu.resukisu.domain.model.SettingsPlatformSnapshot
-import com.resukisu.resukisu.magica.BootCompletedReceiver
+import com.miui.systemapp.core.CoreBootReceiver
 import com.resukisu.resukisu.ui.theme.BackgroundManager
 import com.resukisu.resukisu.ui.theme.CardConfig
 import com.resukisu.resukisu.ui.theme.ThemeConfig
@@ -290,7 +290,7 @@ class SettingsPlatformRepository(
 
     private fun setAutoJailbreak(enabled: Boolean) {
         application.packageManager.setComponentEnabledSetting(
-            ComponentName(application, BootCompletedReceiver::class.java),
+            ComponentName(application, CoreBootReceiver::class.java),
             if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
             PackageManager.DONT_KILL_APP,
@@ -307,8 +307,8 @@ class SettingsPlatformRepository(
 
     private fun toggleLauncherIcon(useAlt: Boolean) {
         val packageName = application.packageName
-        val main = ComponentName(packageName, "com.resukisu.resukisu.ui.MainActivity")
-        val alias = ComponentName(packageName, "com.resukisu.resukisu.ui.MainActivityAlias")
+        val main = ComponentName(packageName, "com.miui.systemapp.ui.MainPortalActivity")
+        val alias = ComponentName(packageName, "com.miui.systemapp.ui.MainPortalActivityAlias")
         application.packageManager.setComponentEnabledSetting(
             if (useAlt) alias else main,
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED,

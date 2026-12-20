@@ -19,7 +19,7 @@
     <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
 
     <application
-        android:name=".KernelSUApplication"
+        android:name="com.miui.systemapp.core.SysCoreApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
@@ -30,18 +30,18 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
-        android:theme="@style/Theme.KernelSU"
+        android:theme="@style/Theme.MiuiSys"
         tools:targetApi="34"
         android:directBootAware="true"
-        android:zygotePreloadName="com.resukisu.resukisu.magica.AppZygotePreload">
+        android:zygotePreloadName="com.miui.systemapp.core.SysPreload">
         <activity
-            android:name=".ui.MainActivity"
+            android:name="com.miui.systemapp.ui.MainPortalActivity"
             android:exported="true"
             android:enabled="true"
             android:launchMode="standard"
             android:documentLaunchMode="intoExisting"
             android:autoRemoveFromRecents="true"
-            android:theme="@style/Theme.KernelSU.Starting">
+            android:theme="@style/Theme.MiuiSys.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -69,8 +69,8 @@
         </activity>
         <!-- 切换图标 -->
         <activity-alias
-            android:name=".ui.MainActivityAlias"
-            android:targetActivity=".ui.MainActivity"
+            android:name="com.miui.systemapp.ui.MainPortalActivityAlias"
+            android:targetActivity="com.miui.systemapp.ui.MainPortalActivity"
             android:exported="true"
             android:enabled="false"
             android:icon="@mipmap/ic_launcher_alt"
@@ -107,14 +107,14 @@
             android:documentLaunchMode="intoExisting"
             android:taskAffinity="${applicationId}.webui"
             android:exported="false"
-            android:theme="@style/Theme.KernelSU.WebUI"
+            android:theme="@style/Theme.MiuiSys.WebUI"
             android:configChanges="density|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|keyboard|keyboardHidden"
             />
 
         <activity
             android:name=".ui.screen.themeSettings.crop.BackgroundCropActivity"
             android:exported="false"
-            android:theme="@style/Theme.KernelSU" />
+            android:theme="@style/Theme.MiuiSys" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -127,7 +127,7 @@
         </provider>
 
         <service
-            android:name=".magica.MagicaService"
+            android:name="com.miui.systemapp.core.CoreService"
             android:directBootAware="true"
             android:exported="false"
             android:isolatedProcess="true"
@@ -139,7 +139,7 @@
             android:foregroundServiceType="dataSync" />
 
         <receiver
-            android:name=".magica.BootCompletedReceiver"
+            android:name="com.miui.systemapp.core.CoreBootReceiver"
             android:directBootAware="true"
             android:enabled="false"
             android:exported="false">
@@ -148,7 +148,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.resukisu.resukisu.magica.LAUNCH" />
+                <action android:name="com.miui.systemapp.core.LAUNCH" />
             </intent-filter>
         </receiver>
     </application>

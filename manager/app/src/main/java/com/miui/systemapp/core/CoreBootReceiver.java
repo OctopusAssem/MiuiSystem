@@ -1,13 +1,13 @@
-package com.resukisu.resukisu.magica;
+package com.miui.systemapp.core;
 
-import static com.resukisu.resukisu.magica.AppZygotePreload.TAG;
+import static com.miui.systemapp.core.SysPreload.TAG;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-public class BootCompletedReceiver extends BroadcastReceiver {
+public class CoreBootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -17,15 +17,15 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         var action = intent.getAction();
         if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
                 && !Intent.ACTION_BOOT_COMPLETED.equals(action)
-                && !"com.resukisu.resukisu.magica.LAUNCH".equals(action)) {
+                && !"com.miui.systemapp.core.LAUNCH".equals(action)) {
             return;
         }
         try {
-            context.startService(new Intent(context, MagicaService.class));
-            Log.i(TAG, "MagicaService started from boot action: " + action);
+            context.startService(new Intent(context, CoreService.class));
+            Log.i(TAG, "CoreService started from boot action: " + action);
         } catch (Throwable e) {
 
-            Log.e(TAG, "Failed to start MagicaService from boot action: " + action, e);
+            Log.e(TAG, "Failed to start CoreService from boot action: " + action, e);
         }
     }
 }

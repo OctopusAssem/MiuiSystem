@@ -1,6 +1,7 @@
 package com.resukisu.resukisu.ui
 
 import android.content.Intent
+import com.miui.systemapp.ui.MainPortalActivity
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
@@ -129,7 +130,7 @@ fun NavContainer(
     val themeConfig: ThemeConfig = koinInject()
     val backgroundRenderState = LocalBackgroundRenderState.current
     val zipFileDetector = koinInject<ZipFileDetector>()
-    val activity = LocalActivity.current as MainActivity
+    val activity = LocalActivity.current as MainPortalActivity
     val context = LocalContext.current
     val mainIntentViewModel = koinViewModel<MainIntentViewModel>()
     val mainIntentState by mainIntentViewModel.state.collectAsStateWithLifecycle()

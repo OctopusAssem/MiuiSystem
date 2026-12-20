@@ -1,4 +1,4 @@
-package com.resukisu.resukisu.ui
+package com.miui.systemapp.ui
 
 import android.content.Context
 import android.content.Intent
@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class MainActivity : ComponentActivity() {
+class MainPortalActivity : ComponentActivity() {
     private val superUserViewModel: SuperUserViewModel by viewModel()
     private val homeViewModel: HomeViewModel by viewModel()
     private val moduleViewModel: ModuleViewModel by viewModel()
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                 settingsViewModel.events.collect { event ->
                     when (event) {
                         is SettingsUiEvent.Error -> if (event.message.isNotBlank()) {
-                            Toast.makeText(this@MainActivity, event.message, Toast.LENGTH_LONG)
+                            Toast.makeText(this@MainPortalActivity, event.message, Toast.LENGTH_LONG)
                                 .show()
                         }
 
@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
                             val message = event.formatArg?.let {
                                 getString(event.stringResource, it)
                             } ?: getString(event.stringResource)
-                            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainPortalActivity, message, Toast.LENGTH_LONG).show()
                         }
 
                         SettingsUiEvent.RestartActivity -> recreate()

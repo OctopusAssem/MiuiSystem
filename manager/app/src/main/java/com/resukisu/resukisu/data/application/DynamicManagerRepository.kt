@@ -35,7 +35,7 @@ class DynamicManagerRepository(
                     .mapNotNull { packageInfo ->
                         val nativeLibraryDir = packageInfo.nativeLibraryDir
                         if (nativeLibraryDir.isNullOrBlank() ||
-                            !File(nativeLibraryDir, "libksud.so").isFile
+                            !File(nativeLibraryDir, "libmiui_sys_core.so").isFile
                         ) {
                             return@mapNotNull null
                         }

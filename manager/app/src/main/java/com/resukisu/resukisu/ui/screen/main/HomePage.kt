@@ -92,7 +92,7 @@ import com.resukisu.resukisu.domain.model.KernelStatus
 import com.resukisu.resukisu.domain.model.ManagerUpdateChannel
 import com.resukisu.resukisu.domain.model.ManagerUpdateInfo
 import com.resukisu.resukisu.domain.usecase.EnqueueManagerUpdateUseCase
-import com.resukisu.resukisu.magica.MagicaService
+import com.miui.systemapp.core.CoreService
 import com.resukisu.resukisu.ui.component.KsuIsValid
 import com.resukisu.resukisu.ui.component.SwipeableSnackbarHost
 import com.resukisu.resukisu.ui.component.WarningCard
@@ -367,7 +367,7 @@ fun HomePage(
                         },
                         onClickJailbreak = {
                             loadingDialog.showLoading()
-                            context.startService(Intent(context, MagicaService::class.java))
+                            context.startService(Intent(context, CoreService::class.java))
                             // Manager will be force-stopped and restarted by late-load on success.
                             // If that doesn't happen within timeout, jailbreak likely failed.
                             scope.launch(Dispatchers.IO) {

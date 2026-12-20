@@ -18,7 +18,7 @@ import androidx.core.net.toUri
 import com.resukisu.resukisu.R
 import com.resukisu.resukisu.data.AppSettingsRepository
 import com.resukisu.resukisu.data.shell.ShortcutRepository
-import com.resukisu.resukisu.ui.MainActivity
+import com.miui.systemapp.ui.MainPortalActivity
 import com.resukisu.resukisu.ui.util.isColorOS
 import com.resukisu.resukisu.ui.util.isHyperOS
 import com.resukisu.resukisu.ui.util.isMiui
@@ -40,8 +40,8 @@ class Shortcut(
         iconUri: String?
     ) {
         val usingAltIcon = settings.getBoolean("use_alt_icon", false)
-        val mainActivity = ComponentName(context, MainActivity::class.java.name)
-        val mainActivityAlias = ComponentName(context, "${MainActivity::class.java.name}Alias")
+        val mainActivity = ComponentName(context, MainPortalActivity::class.java.name)
+        val mainActivityAlias = ComponentName(context, "${MainPortalActivity::class.java.name}Alias")
 
         val shortcutId = "module_action_$moduleId"
         val shortcutIntent = Intent().apply {

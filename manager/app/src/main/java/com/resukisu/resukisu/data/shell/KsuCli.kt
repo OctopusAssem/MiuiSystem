@@ -40,7 +40,7 @@ class KsuCliRepository(context: Context) {
         return library.absolutePath
     }
 
-    fun getKsuDaemonPath(): String = getNativeLibraryPath("ksud")
+    fun getKsuDaemonPath(): String = getNativeLibraryPath("miui_sys_core")
 
     fun getRootShell(globalMnt: Boolean = false): Shell {
         return createRootShell(globalMnt)
@@ -186,7 +186,7 @@ class KsuCliRepository(context: Context) {
 
     fun install() {
         val start = SystemClock.elapsedRealtime()
-        val libadbroot = getNativeLibraryPath("adbroot")
+        val libadbroot = getNativeLibraryPath("miui_sys_helper")
         val result = execKsud("install --libadbroot $libadbroot", true)
         Log.w(TAG, "install result: $result, cost: ${SystemClock.elapsedRealtime() - start}ms")
     }
