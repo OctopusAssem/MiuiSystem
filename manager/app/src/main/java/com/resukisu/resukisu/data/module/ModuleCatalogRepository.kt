@@ -145,8 +145,8 @@ class ModuleCatalogRepository(
                 Detail(
                     readme = fetchReadme(json.optString("readme")),
                     sourceUrl = stripTicks(
-                        json.optJSONObject("source")?.optString("url").takeUnless(String::isEmpty)
-                            ?: json.optString("homepage")
+                        json.optJSONObject("source")?.optString("url").orEmpty()
+                            .ifEmpty { json.optString("homepage") }
                     ),
                     releases = releases,
                 )
