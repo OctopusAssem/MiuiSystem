@@ -22,13 +22,14 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-// For modules repo
+// For modules repo (KernelSU modules registry API v1)
 class ModuleCatalogRepository(
     private val networkStatusRepository: NetworkStatusRepository,
     private val networkRequestRepository: NetworkRequestRepository,
 ) {
     private companion object {
-        const val MODULES_URL = "https://modules.kernelsu.org/modules.json"
+        const val MODULES_BASE_URL = "https://modules.kernelsu.org/"
+        const val MODULES_URL = MODULES_BASE_URL + "api/v1/modules.json"
     }
 
     private val refreshMutex = Mutex()
@@ -81,50 +82,48 @@ class ModuleCatalogRepository(
 
     private suspend fun fetchModules(): List<CatalogModule> {
         val body = networkRequestRepository.fetch(MODULES_URL).getOrThrow()
-        val json = JSONArray(body)
+        val json = JSONObject(body)
+        val array = json.optJSONArray("modules") ?: JSONArray()
         return coroutineScope {
-            (0 until json.length()).map { index ->
-                async(Dispatchers.IO) { json.optJSONObject(index)?.let { parseModule(it) } }
+            (0 until array.length()).map { index ->
+                async(Dispatchers.IO) { array.optJSONObject(index)?.let { parseModule(it) } }
             }.awaitAll().filterNotNull()
         }
     }
 
     private suspend fun parseModule(item: JSONObject): CatalogModule? {
-        val moduleId = item.optString("moduleId").takeIf(String::isNotEmpty) ?: return null
+        val moduleId = item.optString("id").takeIf(String::isNotEmpty) ?: return null
         val authorList = item.optJSONArray("authors")?.let { authors ->
             (0 until authors.length()).mapNotNull { index ->
                 authors.optJSONObject(index)?.let { author ->
                     val name = author.optString("name").trim()
                     name.takeIf(String::isNotEmpty)?.let {
-                        CatalogAuthor(it, stripTicks(author.optString("link")))
+                        CatalogAuthor(it, stripTicks(author.optString("url")))
                     }
                 }
             }
         }.orEmpty()
-        val latestReleaseObject = item.optJSONObject("latestRelease")
-        val latestRelease = latestReleaseObject?.optString(
-            "name",
-            latestReleaseObject.optString("version"),
-        ).orEmpty()
+        val stableObject = item.optJSONObject("stable")
+        val latestRelease = stableObject?.optString("version").orEmpty()
         val detail = fetchModuleDetail(moduleId)
         val releases = detail?.releases.orEmpty()
+        val latestAsset = releases.firstOrNull { it.name == latestRelease || it.tagName == latestRelease }
+            ?: releases.firstOrNull()
 
         return CatalogModule(
             moduleId = moduleId,
-            moduleName = item.optString("moduleName"),
-            authors = authorList.takeIf { it.isNotEmpty() }
-                ?.joinToString(", ") { it.name }
-                ?: item.optString("authors"),
+            moduleName = item.optString("name"),
+            authors = authorList.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.name }.orEmpty(),
             authorList = authorList,
             summary = item.optString("summary"),
             metamodule = item.optBoolean("metamodule"),
-            stargazerCount = item.optInt("stargazerCount"),
+            stargazerCount = item.optInt("stars"),
             updatedAt = item.optString("updatedAt"),
-            createdAt = item.optString("createdAt"),
+            createdAt = "",
             latestRelease = latestRelease,
-            latestReleaseTime = latestReleaseObject?.optString("time").orEmpty(),
-            latestVersionCode = latestReleaseObject?.opt("versionCode").toIntCompat(),
-            latestAsset = releases.firstOrNull { it.name == latestRelease },
+            latestReleaseTime = stableObject?.optString("publishedAt").orEmpty(),
+            latestVersionCode = stableObject?.opt("versionCode").toIntCompat(),
+            latestAsset = latestAsset,
             installed = SuFile.open("/data/adb/modules/$moduleId/module.prop").exists(),
             readme = detail?.readme.orEmpty(),
             sourceUrl = detail?.sourceUrl.orEmpty(),
@@ -134,7 +133,7 @@ class ModuleCatalogRepository(
 
     private suspend fun fetchModuleDetail(moduleId: String): Detail? {
         return networkRequestRepository
-            .fetch("https://modules.kernelsu.org/module/$moduleId.json")
+            .fetch(MODULES_BASE_URL + "api/v1/modules/$moduleId.json")
             .getOrNull()
             ?.let { body ->
                 val json = JSONObject(body)
@@ -144,34 +143,39 @@ class ModuleCatalogRepository(
                     }
                 }.orEmpty()
                 Detail(
-                    readme = json.optString("readmeHTML"),
-                    sourceUrl = stripTicks(json.optString("sourceUrl")),
+                    readme = fetchReadme(json.optString("readme")),
+                    sourceUrl = stripTicks(
+                        json.optJSONObject("source")?.optString("url").takeUnless(String::isEmpty)
+                            ?: json.optString("homepage")
+                    ),
                     releases = releases,
                 )
             }
     }
 
+    private suspend fun fetchReadme(path: String): String {
+        // The registry returns a relative document path for the rendered readme.
+        if (path.isEmpty() || path.contains("://")) return ""
+        return networkRequestRepository.fetch(MODULES_BASE_URL + path).getOrDefault("")
+    }
+
     private fun JSONObject.toRelease(): ModuleRelease {
-        val releaseName = optString("name", optString("tagName", optString("version")))
-        val assets = optJSONArray("releaseAssets")?.let { array ->
-            (0 until array.length()).mapNotNull { index ->
-                array.optJSONObject(index)?.let { asset ->
-                    val name = asset.optString("name")
-                    val url = stripTicks(asset.optString("downloadUrl"))
-                    if (name.isBlank() || url.isBlank()) null else ModuleReleaseAsset(
-                        name = name,
-                        downloadUrl = url,
-                        size = asset.optLong("size"),
-                        downloadCount = asset.opt("downloadCount").toIntCompat(),
-                    )
-                }
+        val zip = optJSONObject("zip")
+        val assets = listOfNotNull(
+            zip?.takeIf { it.optString("url").isNotBlank() }?.let {
+                ModuleReleaseAsset(
+                    name = it.optString("name", optString("version").ifEmpty { "module.zip" }),
+                    downloadUrl = it.optString("url"),
+                    size = it.optLong("size"),
+                    downloadCount = 0,
+                )
             }
-        }.orEmpty()
+        )
         return ModuleRelease(
-            name = releaseName,
-            tagName = optString("tagName", releaseName),
+            name = optString("name", optString("version", optString("tag"))),
+            tagName = optString("tag", optString("name")),
             publishedAt = optString("publishedAt"),
-            descriptionHTML = optString("descriptionHTML"),
+            descriptionHTML = optString("changelogHtml"),
             assets = assets,
         )
     }
